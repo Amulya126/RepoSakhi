@@ -3,14 +3,15 @@
 
 while true
 do
-    echo "=============================="
+    echo "================================"
     echo "       WELCOME TO REPOSAKHI"
-    echo "=============================="
+    echo "================================"
 
     echo "1. Add New Project"
     echo "2. View Projects"
     echo "3. Update Project Status"
-    echo "4. Exit"
+    echo "4. Generate README"
+    echo "5. Exit"
 
     read -p "Enter your choice: " choice
 
@@ -29,20 +30,41 @@ do
             fi
             ;;
         3)
-            if [ ! -f projects.txt ]; then
-                echo "No projects available."
-            else
-                echo "Select a project by its line number:"
+            if [ -f projects.txt ]; then
                 nl -ba projects.txt
                 read -p "Enter line number: " number
-
-                read -p "Enter status (Not Started/In Progress/Completed): " status
-
+                read -p "Enter status: " status
                 sed -i "${number}s/Not Started/$status/" projects.txt
                 echo "Status updated!"
+            else
+                echo "No projects found."
             fi
             ;;
         4)
+            read -p "Enter project name: " name
+            read -p "Enter project description: " description
+
+            cat > PROJECT_README.md <<EOF
+# $name
+
+## Project Description
+$description
+
+## Project Status
+Under Development
+
+## Technology Used
+- Bash
+- Git
+- GitHub
+
+## Developed By
+RepoSakhi Student Project
+EOF
+
+            echo "README generated successfully!"
+            ;;
+        5)
             echo "Thank you for using RepoSakhi!"
             break
             ;;
