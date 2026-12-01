@@ -1,75 +1,128 @@
 
 #!/bin/bash
 
-while true
-do
-    echo "================================"
-    echo "       WELCOME TO REPOSAKHI"
-    echo "================================"
+add_project() {
+    read -p "Enter project name: " name
+    read -p "Enter project description: " description
 
-    echo "1. Add New Project"
-    echo "2. View Projects"
-    echo "3. Update Project Status"
-    echo "4. Generate README"
-    echo "5. Exit"
+    echo "$name | $description | Not Started" >> projects.txt
+    echo "Project saved successfully!"
+}
 
-    read -p "Enter your choice: " choice
+view_projects() {
+    if [ -f projects.txt ] && [ -s projects.txt ]; then
+        echo "===== Your Projects ====="
+        cat projects.txt
+    else
+        echo "No projects found."
+    fi
+}
 
-    case $choice in
-        1)
-            read -p "Project name: " name
-            read -p "Description: " description
-            echo "$name | $description | Not Started" >> projects.txt
-            echo "Project saved successfully!"
+update_status() {
+    if [ ! -s projects.txt ]; then
+        echo "No projects found."
+        return
+    fi
+
+    echo "===== Your Projects ====="
+    nl -ba projects.txt
+
+    read -p "Enter project number: " number
+    read -p "Enter status (Not Started/In Progress/Completed): " status
+
+    case "$status" in
+        "Not Started"|"In Progress"|"Completed")
+            awk -v n="$number" -v s="$status" '
+            BEGIN { FS=OFS=" | " }
+            NR == n { $3=s }
+            { print }
+            ' projects.txt > temp.txt
+
+            mv temp.txt projects.txt
+            echo "Project status updated!"
             ;;
-        2)
-            if [ -f projects.txt ]; then
-                cat projects.txt
-            else
-                echo "No projects found."
-            fi
+        *)
+            echo "Invalid status. Please try again."
             ;;
-        3)
-            if [ -f projects.txt ]; then
-                nl -ba projects.txt
-                read -p "Enter line number: " number
-                read -p "Enter status: " status
-                sed -i "${number}s/Not Started/$status/" projects.txt
-                echo "Status updated!"
-            else
-                echo "No projects found."
-            fi
-            ;;
-        4)
-            read -p "Enter project name: " name
-            read -p "Enter project description: " description
+    esac
+}
 
-            cat > PROJECT_README.md <<EOF
+generate_readme() {
+    read -p "Enter project name: " name
+    read -p "Enter project description: " description
+
+    cat > PROJECT_README.md <<EOF
 # $name
 
 ## Project Description
 $description
 
-## Project Status
-Under Development
+## Created Using
+RepoSakhi
 
-## Technology Used
-- Bash
-- Git
-- GitHub
-
-## Developed By
-RepoSakhi Student Project
+## Status
+Student Project
 EOF
 
-            echo "README generated successfully!"
+    echo "README generated successfully!"
+}
+
+generate_report() {
+    if [ ! -s projects.txt ]; then
+        echo "No projects found yet!"
+        return
+    fi
+
+    total=$(wc -l < projects.txt)
+    completed=$(awk -F ' | ' '$3=="Completed"{c++} END{print c+0}' projects.txt)
+    progress=$(awk -F ' | ' '$3=="In Progress"{c++} END{print c+0}' projects.txt)
+    not_started=$(awk -F ' | ' '$3=="Not Started"{c++} END{print c+0}' projects.txt)
+
+    echo "===== RepoSakhi Project Report ====="
+    echo "Total Projects: $total"
+    echo "Completed: $completed"
+    echo "In Progress: $progress"
+    echo "Not Started: $not_started"
+}
+
+while true
+do
+    echo ""
+    echo "=============================="
+    echo "       WELCOME TO REPOSAKHI"
+    echo "=============================="
+    echo "1. Add New Project"
+    echo "2. View Projects"
+    echo "3. Update Project Status"
+    echo "4. Generate README"
+    echo "5. Generate Project Report"
+    echo "6. Exit"
+    echo "=============================="
+
+    read -p "Enter your choice: " choice
+
+    case $choice in
+        1)
+            add_project
+            ;;
+        2)
+            view_projects
+            ;;
+        3)
+            update_status
+            ;;
+        4)
+            generate_readme
             ;;
         5)
+            generate_report
+            ;;
+        6)
             echo "Thank you for using RepoSakhi!"
-            break
+            exit 0
             ;;
         *)
-            echo "Invalid choice!"
+            echo "Invalid choice. Please try again."
             ;;
     esac
 done
